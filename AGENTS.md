@@ -4,13 +4,13 @@ AIエージェント向けプロジェクトガイド
 
 ## 概要
 
-**Yakitofu（やきとーふ）** は、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/nips/blob/master/58.md)バッジシステムを実装したWebアプリケーションです。ユーザーはバッジを定義（kind 30009）し、他のユーザーにバッジを授与（kind 8）できます。認証はNIP-07ブラウザ拡張機能（`window.nostr`）を使用します。
+**Yakitofu（やきとーふ）** は、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/nips/blob/master/58.md)バッジシステムを実装したWebアプリケーションです。ユーザーはバッジを定義（kind 30009）し、他のユーザーにバッジを授与（kind 8）できます。ログインと署名には `keytten` を使用します。
 
 アプリのディレクトリは `yakitofu-app/` です。以下のコマンドはすべてそのサブディレクトリで実行してください。
 
 ### 主な機能
 
-- **NIP-07認証**: ブラウザ拡張機能による安全なログイン
+- **ログイン**: [keytten](https://www.npmjs.com/package/keytten) によるログイン画面。拡張機能（NIP-07）・Nosskey・リモートサイナー（NIP-46）・秘密鍵（nsec）に対応し、アカウントの切り替えもできる
 - **バッジ定義作成**: カスタムバッジの作成と管理（kind 30009）
 - **バッジ付与**: npub形式でユーザーにバッジを授与（kind 8）
 - **プロフィールバッジ管理**: 受け取ったバッジをプロフィールに表示（kind 10008）
@@ -34,6 +34,7 @@ AIエージェント向けプロジェクトガイド
 
 - **rx-nostr**: RxJSベースのリアクティブなNostrリレー通信（クライアントサイドのみ）
 - **rx-nostr-crypto**: 暗号化・署名処理
+- **keytten**: ログイン画面・セッション管理・署名（クライアントサイドのみ）
 
 ### 開発ツール
 
@@ -90,7 +91,7 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 - kind **30009**: バッジ定義（`d` タグ = バッジID）
 - kind **8**: バッジ付与（`a` タグでバッジ参照、`p` タグが受取人hex公開鍵）
 - kind **10008**: プロフィールバッジ
-- 認証: NIP-07ブラウザ拡張機能のみ（nos2x, Alby等）
+- 認証: NIP-07（拡張機能）、NIP-46（リモートサイナー）、NIP-49（秘密鍵の暗号化保存）、Nosskey。いずれも `keytten` 経由
 
 ## ファイル構成
 
@@ -122,12 +123,20 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 - `noUnusedVariables`: `$state()`変数の誤検知を防止
 - `useConst`: `$state()`は`let`での宣言が必須
 
-### NIP-07認証フロー
+### 認証フロー（keytten）
 
-1. ユーザーがログインボタンをクリック
-2. `window.nostr.getPublicKey()` で公開鍵取得
-3. `auth.ts` ストアに認証情報を保存
-4. イベント署名時は `window.nostr.signEvent()` を使用
+ログイン・セッション・署名はすべて `keytten` に任せる。`window.nostr` を直接呼ばないこと。
+
+1. `services/keytten.ts` がブラウザでのみ `keytten` を動的importし、1ページに1つだけ生成する
+2. `+layout.svelte` が `authStore.init()` で前回のログインを復元する
+3. `authStore.login()` がログイン画面、`authStore.openAccount()` がアカウント画面（切り替え・追加・ログアウト）を開く
+4. `auth.ts` ストアは keytten のセッションを写すだけで、独自の認証状態は持たない
+5. イベント署名は `services/signer.ts` の `signEvent()` を使う
+
+注意点：
+- ログイン中にアカウントが切り替わることがある。アカウントに紐づくフォームの状態は `pubkey` の変化で消す（`$authStore` は同じアカウントでも再通知されるため、`$derived($authStore.pubkey)` を監視する）
+- 署名するイベントのkindを増やしたら、`services/keytten.ts` の `SIGNED_KINDS` にも追加する
+- keytten は0.xでAPIが変わりやすく秘密鍵も扱うため、バージョンを完全固定している。更新時は変更履歴を確認する
 
 ### 3層キャッシュパターン
 
@@ -176,5 +185,5 @@ CIはNode.js 22.xと24.xで実行。Voltaが `package.json` でNode.js 24.22.1�
 
 ---
 
-**最終更新**: 2026/04/10
+**最終更新**: 2026/12/31
 **Node.js**: 22+

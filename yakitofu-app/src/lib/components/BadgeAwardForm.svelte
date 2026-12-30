@@ -25,9 +25,13 @@ let badgeSubscription: Subscription | null = null;
 // Get selected badge details
 let selectedBadgeDetails = $derived(badges.find((b) => b.dTag === selectedBadge));
 
-// Load user's badges when logged in
+// The session can change without a change of account, which must not reset the form.
+let pubkey = $derived($authStore.pubkey);
+
+// Load user's badges when logged in or switched to another account
 $effect(() => {
-  if ($authStore.isLoggedIn && $authStore.pubkey) {
+  selectedBadge = '';
+  if (pubkey) {
     loadBadges();
   } else {
     badges = [];
@@ -46,7 +50,7 @@ onDestroy(() => {
 });
 
 function loadBadges() {
-  if (!$authStore.pubkey) return;
+  if (!pubkey) return;
 
   if (badgeSubscription) {
     badgeSubscription.unsubscribe();
@@ -55,7 +59,7 @@ function loadBadges() {
   loading = true;
   badges = [];
 
-  badgeSubscription = resolveBadgeDefinitionsByPubkey($authStore.pubkey).subscribe({
+  badgeSubscription = resolveBadgeDefinitionsByPubkey(pubkey).subscribe({
     next: (badgeMap) => {
       badges = [...badgeMap.values()];
       loading = false;
@@ -110,7 +114,7 @@ async function handleSubmit(e: Event) {
       content: '',
     };
 
-    // Sign with the active signer (NIP-07 or Nosskey)
+    // Sign with the logged-in account
     const signedEvent = await signEvent(event);
 
     // Publish to relays

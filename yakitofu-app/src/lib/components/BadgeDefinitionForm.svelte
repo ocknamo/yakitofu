@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { Subscription } from 'rxjs';
-import { onDestroy } from 'svelte';
+import { onDestroy, untrack } from 'svelte';
 import type { NostrEvent } from '../../types/nostr';
 import { resolveBadgeDefinitionsByPubkey } from '../services/badgeDefinitionResolver';
 import { publishEvent } from '../services/nostr';
@@ -37,6 +37,23 @@ let submitting = $state(false);
 let message = $state('');
 let messageType: 'success' | 'error' = $state('success');
 let badgeSubscription: Subscription | null = null;
+
+let pubkey = $derived($authStore.pubkey);
+
+// On a login, logout or account switch, drop the badge being edited: it belongs to the
+// previous account. A new badge that is being written stays.
+$effect(() => {
+  pubkey;
+  untrack(() => {
+    badgeSubscription?.unsubscribe();
+    badgeSubscription = null;
+    badges = [];
+    if (!editMode) return;
+    selectedBadgeForEdit = '';
+    resetForm();
+    loadMyBadges();
+  });
+});
 
 onDestroy(() => {
   if (badgeSubscription) {

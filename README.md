@@ -6,7 +6,7 @@ Yakitofuは、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/
 
 ## 主な機能
 
-- **NIP-07認証**: ブラウザ拡張機能による安全なログイン
+- **ログイン**: [keytten](https://www.npmjs.com/package/keytten) によるログイン画面。拡張機能（NIP-07）・Nosskey・リモートサイナー（NIP-46）・秘密鍵（nsec）に対応し、アカウントの切り替えもできる
 - **バッジ定義作成**: カスタムバッジの作成と管理（kind 30009）
 - **バッジ付与**: npub形式でユーザーにバッジを授与（kind 8）
 - **プロフィールバッジ管理**: 受け取ったバッジをプロフィールに表示・管理（kind 10008）
@@ -20,7 +20,7 @@ Yakitofuは、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/
 ### 前提条件
 
 - Node.js 22以上
-- NIP-07対応のNostr拡張機能（nos2x, Alby等）
+- Nostrアカウント（NIP-07拡張機能、Nosskey、NIP-46署名アプリ、秘密鍵のいずれか。ログイン画面から新規作成も可能）
 
 ### セットアップと起動
 
@@ -95,6 +95,7 @@ yakitofu/
 ### Nostr関連
 - **rx-nostr** - Nostrクライアント・リレー通信（クライアントサイド）
 - **rx-nostr-crypto** - 暗号化・署名処理
+- **keytten** - ログイン画面・セッション管理・署名
 
 ### 開発ツール
 - **Biome** - リント・フォーマット

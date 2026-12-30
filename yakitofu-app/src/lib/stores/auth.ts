@@ -1,70 +1,48 @@
+import type { Keytten, KeyttenMethod } from 'keytten';
 import { writable } from 'svelte/store';
-import { destroyNosskeyClient, getNosskeyClient } from '../services/nosskey';
-
-export type LoginMethod = 'nip07' | 'nosskey';
+import { getKeytten, getLocalizedKeytten } from '../services/keytten';
 
 export interface AuthState {
   isLoggedIn: boolean;
   pubkey: string | null;
-  hasNostrExtension: boolean;
-  method: LoginMethod | null;
+  method: KeyttenMethod | null;
 }
 
+/** Mirrors the keytten session, which is the source of truth for who is logged in. */
 function createAuthStore() {
-  const { subscribe, set, update } = writable<AuthState>({
+  const { subscribe, set } = writable<AuthState>({
     isLoggedIn: false,
     pubkey: null,
-    hasNostrExtension: false,
     method: null,
   });
 
+  let followed: Keytten | null = null;
+  let unfollow: (() => void) | null = null;
+
+  function follow(keytten: Keytten): Keytten {
+    if (keytten !== followed) {
+      unfollow?.();
+      followed = keytten;
+      unfollow = keytten.session.subscribe(({ isAuthenticated, pubkey, method }) => {
+        set({ isLoggedIn: isAuthenticated, pubkey: pubkey || null, method });
+      });
+    }
+    return keytten;
+  }
+
   return {
     subscribe,
-    // Login via NIP-07 browser extension (window.nostr).
+    /** Bring back the last login without showing anything. */
+    init: async () => {
+      await follow(await getKeytten()).restore();
+    },
+    /** Show the login (or unlock) dialog. Resolves when it closes, also when cancelled. */
     login: async () => {
-      if (!window.nostr) {
-        throw new Error('Nostr extension not found');
-      }
-      try {
-        const pubkey = await window.nostr.getPublicKey();
-        update((state) => ({
-          ...state,
-          isLoggedIn: true,
-          pubkey,
-          hasNostrExtension: true,
-          method: 'nip07',
-        }));
-        return pubkey;
-      } catch (error) {
-        throw new Error(`Failed to login: ${error}`);
-      }
+      await follow(await getLocalizedKeytten()).open();
     },
-    // Login via the Nosskey iframe (nosskey.app passkey account).
-    loginNosskey: async () => {
-      const client = await getNosskeyClient();
-      const pubkey = await client.getPublicKey();
-      update((state) => ({
-        ...state,
-        isLoggedIn: true,
-        pubkey,
-        method: 'nosskey',
-      }));
-      return pubkey;
-    },
-    logout: () => {
-      destroyNosskeyClient();
-      set({
-        isLoggedIn: false,
-        pubkey: null,
-        hasNostrExtension: !!window.nostr,
-        method: null,
-      });
-    },
-    checkExtension: () => {
-      update((state) => ({
-        ...state,
-        hasNostrExtension: typeof window !== 'undefined' && !!window.nostr,
-      }));
+    /** Show the account screen: switch, add or log out accounts. */
+    openAccount: async () => {
+      await follow(await getLocalizedKeytten()).openAccount();
     },
   };
 }
