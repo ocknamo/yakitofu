@@ -103,7 +103,7 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 - `lib/stores/` — Svelteストア（`auth.ts`, `relay.ts`, `i18n.ts`）
 - `lib/services/` — クライアント専用ビジネスロジック（rx-nostrシングルトン・3層キャッシュリゾルバー群）
 - `lib/utils/` — ユーティリティ・パーサー（テストは `.spec.ts`）
-- `types/nostr.d.ts` — `NostrEvent` / `WindowNostr` 型定義
+- `types/nostr.d.ts` — `NostrEvent` 型定義
 
 ルート直下：`docs/` にNIP仕様書・rx-nostrドキュメント、`.github/workflows/ci.yml` にCI設定。
 
