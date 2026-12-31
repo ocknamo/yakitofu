@@ -60,6 +60,7 @@ beforeEach(() => {
   vi.resetModules();
   // Vitest runs as SSR, where keytten is not available.
   vi.stubEnv('SSR', false);
+  vi.stubGlobal('localStorage', { 'keytten:session': '{}' });
   created = [];
   createKeytten.mockReset().mockImplementation(() => {
     const fake = createFakeKeytten();
@@ -78,6 +79,17 @@ describe('authStore', () => {
 
     created[0].emit(loggedIn(ALICE, 'nosskey'));
     expect(get(authStore)).toEqual({ isLoggedIn: true, pubkey: ALICE, method: 'nosskey' });
+  });
+
+  it('does not load keytten without a saved login, until the user logs in', async () => {
+    vi.stubGlobal('localStorage', { language: 'ja' });
+    const { authStore } = await load();
+    await authStore.init();
+    expect(created).toHaveLength(0);
+
+    await authStore.login();
+    created[0].emit(loggedIn(ALICE));
+    expect(get(authStore).pubkey).toBe(ALICE);
   });
 
   it('follows account switches and logouts', async () => {

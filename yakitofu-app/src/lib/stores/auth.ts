@@ -1,6 +1,6 @@
 import type { Keytten, KeyttenMethod } from 'keytten';
 import { writable } from 'svelte/store';
-import { getKeytten, getLocalizedKeytten } from '../services/keytten';
+import { getKeytten, getLocalizedKeytten, hasSavedLogin } from '../services/keytten';
 
 export interface AuthState {
   isLoggedIn: boolean;
@@ -34,6 +34,7 @@ function createAuthStore() {
     subscribe,
     /** Bring back the last login without showing anything. */
     init: async () => {
+      if (!hasSavedLogin()) return;
       await follow(await getKeytten()).restore();
     },
     /** Show the login (or unlock) dialog. Resolves when it closes, also when cancelled. */

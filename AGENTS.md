@@ -133,7 +133,7 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 ログイン・セッション・署名はすべて `keytten` に任せる。`window.nostr` を直接呼ばないこと。
 
 1. `services/keytten.ts` がブラウザでのみ `keytten` を動的importし、1ページに1つだけ生成する。`import.meta.env.SSR` の分岐は、サーバー用バンドルから `keytten` を除くために必要（混入すると Pages のデプロイが失敗する）
-2. `+layout.svelte` が `authStore.init()` で前回のログインを復元する
+2. `+layout.svelte` が `authStore.init()` で前回のログインを復元する。保存済みのログインがなければ `keytten` を読み込まない（閲覧だけの人の通信量を抑えるため）
 3. `authStore.login()` がログイン画面、`authStore.openAccount()` がアカウント画面（切り替え・追加・ログアウト）を開く
 4. `auth.ts` ストアは keytten のセッションを写すだけで、独自の認証状態は持たない
 5. イベント署名は `services/signer.ts` の `signEvent()` を使う

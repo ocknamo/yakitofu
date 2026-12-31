@@ -10,6 +10,9 @@ const PROFILE_TIMEOUT = 7000;
 /** Every event kind this app signs, so a remote signer can approve them once at login. */
 const SIGNED_KINDS = [8, 10008, 30008, 30009];
 
+/** Start of every key keytten saves under. Changing it loses the saved logins. */
+const STORAGE_PREFIX = 'keytten:';
+
 let instance: { keytten: Keytten; locale: Language } | null = null;
 let creating: Promise<Keytten> | null = null;
 
@@ -39,6 +42,7 @@ async function create(): Promise<Keytten> {
   const locale = get(languageStore);
   const keytten = createKeytten({
     appName: 'Yakitofu',
+    storagePrefix: STORAGE_PREFIX,
     methods: ['nip07', 'nosskey', 'nip46', 'nsec'],
     permissions: SIGNED_KINDS.map((kind) => `sign_event:${kind}`),
     locale,
@@ -49,6 +53,14 @@ async function create(): Promise<Keytten> {
   });
   instance = { keytten, locale };
   return keytten;
+}
+
+/**
+ * Whether this browser may have a login to bring back. Checked without loading
+ * keytten, so that visitors who never logged in do not download it.
+ */
+export function hasSavedLogin(): boolean {
+  return Object.keys(localStorage).some((key) => key.startsWith(STORAGE_PREFIX));
 }
 
 /** The page's keytten, created on the first call. Browser only. */
