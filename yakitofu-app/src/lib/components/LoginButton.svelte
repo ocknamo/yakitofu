@@ -4,22 +4,28 @@ import { authStore } from '../stores/auth';
 import { t } from '../stores/i18n';
 import { hexToNpub } from '../utils/npubConverter';
 import type { UserProfile } from '../utils/userProfileParser';
-import LoginModal from './LoginModal.svelte';
 import ProfileAvatar from './ProfileAvatar.svelte';
 
 let profile: UserProfile | null = $state(null);
-let modalOpen = $state(false);
+let failed = $state(false);
 
-function handleLogout() {
-  profile = null;
-  authStore.logout();
+// Resolves when the dialog closes; keytten shows login errors in the dialog itself.
+async function show(dialog: () => Promise<void>) {
+  failed = false;
+  try {
+    await dialog();
+  } catch (error) {
+    console.error('[LoginButton] failed to open the dialog', error);
+    failed = true;
+  }
 }
 
-let npubKey = $derived($authStore.pubkey ? hexToNpub($authStore.pubkey) : '');
+let pubkey = $derived($authStore.pubkey);
+let npubKey = $derived(pubkey ? hexToNpub(pubkey) : '');
 
-// Fetch profile when logged in
+// Fetch profile when logged in or switched to another account
 $effect(() => {
-  const pubkey = $authStore.pubkey;
+  profile = null;
   if (!pubkey) return;
 
   const subscription = resolveProfiles([pubkey]).subscribe((profiles) => {
@@ -59,18 +65,16 @@ $effect(() => {
     </a>
 
     <button
-      onclick={handleLogout}
+      onclick={() => show(authStore.openAccount)}
       class="px-2 py-1 bg-orange-500 hover:bg-orange-600 text-white rounded text-xs transition-colors whitespace-nowrap"
     >
-      {$t('logout')}
+      {$t('account')}
     </button>
   </div>
 {:else}
   <div>
     <button
-      onclick={() => {
-        modalOpen = true;
-      }}
+      onclick={() => show(authStore.login)}
       class="px-6 py-3 bg-orange-500 hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-md transition-colors text-sm md:text-base font-medium"
     >
       {$t('login')}
@@ -78,4 +82,6 @@ $effect(() => {
   </div>
 {/if}
 
-<LoginModal bind:open={modalOpen} />
+{#if failed}
+  <p role="alert" class="mt-1 text-xs text-red-700">{$t('loginFailed')}</p>
+{/if}

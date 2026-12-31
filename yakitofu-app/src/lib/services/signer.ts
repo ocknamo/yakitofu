@@ -1,43 +1,31 @@
 import { get } from 'svelte/store';
 import type { NostrEvent } from '../../types/nostr';
-import { authStore } from '../stores/auth';
-import { getNosskeyClient } from './nosskey';
+import { t } from '../stores/i18n';
+import { getKeytten } from './keytten';
 
-/**
- * Minimal signing surface shared by NIP-07 (`window.nostr`) and the Nosskey
- * iframe client. Both expose the same NIP-07 compatible methods.
- */
-export interface Signer {
-  getPublicKey(): Promise<string>;
-  signEvent(event: NostrEvent): Promise<NostrEvent>;
+/** Messages for the failures a user can act on, by `KeyttenError.code`. */
+const ERROR_MESSAGES: Record<string, string> = {
+  not_logged_in: 'loginRequired',
+  session_changed: 'signSessionChanged',
+  identity_mismatch: 'signIdentityMismatch',
+  signer_unavailable: 'signSignerUnavailable',
+  declined: 'signDeclined',
+  timeout: 'signTimeout',
+};
+
+function toDisplayError(error: unknown): unknown {
+  // An error of the extension or signer app itself is no KeyttenError; pass it on.
+  if (!(error instanceof Error) || error.name !== 'KeyttenError') return error;
+  const key = ERROR_MESSAGES[(error as Error & { code: string }).code];
+  return key ? new Error(get(t)(key), { cause: error }) : error;
 }
 
-/**
- * Resolve the active signer based on the login method recorded in the auth
- * store. NIP-07 returns `window.nostr`; Nosskey returns the iframe client.
- */
-export async function getActiveSigner(): Promise<Signer> {
-  const { method } = get(authStore);
-
-  if (method === 'nosskey') {
-    const client = await getNosskeyClient();
-    return {
-      getPublicKey: () => client.getPublicKey(),
-      // The iframe always returns a fully-signed event; narrow to the app's
-      // stricter NostrEvent type (created_at / tags are guaranteed present).
-      signEvent: (event) => client.signEvent(event) as Promise<NostrEvent>,
-    };
-  }
-
-  // Default to NIP-07.
-  if (!window.nostr) {
-    throw new Error('Nostr extension not found');
-  }
-  return window.nostr;
-}
-
-/** Sign an event with the active signer. */
+/** Sign an event with the logged-in account, whichever way the user logged in. */
 export async function signEvent(event: NostrEvent): Promise<NostrEvent> {
-  const signer = await getActiveSigner();
-  return signer.signEvent(event);
+  const keytten = await getKeytten();
+  try {
+    return await keytten.signEvent(event);
+  } catch (error) {
+    throw toDisplayError(error);
+  }
 }

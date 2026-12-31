@@ -25,49 +25,33 @@ const translations: Translations = {
     en: 'Login',
     ja: 'ログイン',
   },
-  logout: {
-    en: 'Logout',
-    ja: 'ログアウト',
-  },
-  noExtension: {
-    en: 'Nostr extension not found. Please install a NIP-07 compatible extension.',
-    ja: 'Nostr拡張機能が見つかりません。NIP-07対応の拡張機能をインストールしてください。',
-  },
-  loggedInAs: {
-    en: 'Logged in as',
-    ja: 'ログイン中',
-  },
-  loginModalTitle: {
-    en: 'Choose login method',
-    ja: 'ログイン方法を選択',
-  },
-  loginWithNip07: {
-    en: 'Login with NIP-07 extension',
-    ja: 'NIP-07拡張機能でログイン',
-  },
-  loginWithNosskey: {
-    en: 'Login with nosskey.app',
-    ja: 'nosskey.appでログイン',
-  },
-  loginNosskeyDescription: {
-    en: 'Sign in with a passkey account from nosskey.app. No browser extension required.',
-    ja: 'nosskey.appのパスキーアカウントでログインします。ブラウザ拡張機能は不要です。',
-  },
-  cancel: {
-    en: 'Cancel',
-    ja: 'キャンセル',
+  account: {
+    en: 'Account',
+    ja: 'アカウント',
   },
   loginFailed: {
-    en: 'Login failed',
-    ja: 'ログインに失敗しました',
+    en: 'Could not open the login screen. Please try again.',
+    ja: 'ログイン画面を開けませんでした。もう一度お試しください。',
   },
-  nosskeyNoKey: {
-    en: 'No passkey found. Please create an account at nosskey.app first.',
-    ja: 'パスキーが見つかりません。先にnosskey.appでアカウントを作成してください。',
+  signSessionChanged: {
+    en: 'The account was switched before signing finished. Please try again.',
+    ja: '署名が終わる前にアカウントが切り替わりました。もう一度お試しください。',
   },
-  nosskeyUserRejected: {
-    en: 'Login was cancelled.',
-    ja: 'ログインがキャンセルされました。',
+  signIdentityMismatch: {
+    en: 'Your signer has a different account selected. Select the logged-in account there and try again.',
+    ja: '署名側で別のアカウントが選ばれています。ログイン中のアカウントを選んで、もう一度お試しください。',
+  },
+  signSignerUnavailable: {
+    en: 'Could not reach your extension or signer app.',
+    ja: '拡張機能または署名アプリに接続できません。',
+  },
+  signDeclined: {
+    en: 'Signing was declined.',
+    ja: '署名が拒否されました。',
+  },
+  signTimeout: {
+    en: 'Signing timed out. Please try again.',
+    ja: '署名がタイムアウトしました。もう一度お試しください。',
   },
 
   // Tabs

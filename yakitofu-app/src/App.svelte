@@ -82,10 +82,10 @@ $effect(() => {
 });
 
 onMount(() => {
-  // Check for window.nostr after a short delay to ensure extension is loaded
-  setTimeout(() => {
-    authStore.checkExtension();
-  }, 100);
+  // Bring back the last login
+  authStore.init().catch((error) => {
+    console.error('Failed to restore the last login:', error);
+  });
 
   createConsoleViewer({ show: 'iframe' });
 });
