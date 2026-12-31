@@ -1,5 +1,5 @@
 <script lang="ts">
-import BadgePage from '$lib/components/BadgePage.svelte';
+import BadgePage from '#lib/components/BadgePage.svelte';
 import type { PageData } from './$types';
 
 let { data }: { data: PageData } = $props();

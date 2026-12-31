@@ -22,7 +22,7 @@ Yakitofuは、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/
 
 ## 技術スタック
 
-- **フレームワーク**: SvelteKit 2 + @sveltejs/adapter-cloudflare
+- **フレームワーク**: SvelteKit 3 + @sveltejs/adapter-cloudflare
 - **UIライブラリ**: Svelte 5（Runes構文）
 - **言語**: TypeScript（strictモード）
 - **ビルドツール**: Vite
@@ -35,7 +35,7 @@ Yakitofuは、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/
 
 ### 前提条件
 
-- Node.js 22以上（Voltaで24.22.1を固定）
+- Node.js 22.17以上（Voltaで24.22.1を固定）
 - NIP-07対応のNostr拡張機能（例: nos2x, Alby, etc.）
 
 ### インストール

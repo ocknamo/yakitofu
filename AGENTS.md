@@ -24,10 +24,10 @@ AIエージェント向けプロジェクトガイド
 
 ### コア技術
 
-- **フレームワーク**: SvelteKit 2 + **@sveltejs/adapter-cloudflare** — SSR対応ファイルベースルーティング。Cloudflare Pages + Workersにデプロイ
+- **フレームワーク**: SvelteKit 3 + **@sveltejs/adapter-cloudflare** — SSR対応ファイルベースルーティング。Cloudflare Pages + Workersにデプロイ
 - **UIライブラリ**: Svelte 5（Runes構文: `$state()`, `$derived()`, `$effect()`）。`stores/` 配下は `writable`/`derived`（svelte/store）によるハイブリッド方式
 - **言語**: TypeScript（strictモード）
-- **ビルドツール**: Vite 7 + `@tailwindcss/vite` プラグイン
+- **ビルドツール**: Vite 8 + `@tailwindcss/vite` プラグイン
 - **スタイリング**: Tailwind CSS 4
 
 ### Nostr関連
@@ -44,7 +44,7 @@ AIエージェント向けプロジェクトガイド
 
 ### Node.js環境
 
-- Node.js 22以上（Voltaで24.22.1を固定）
+- Node.js 22.17以上（Voltaで24.22.1を固定）
 
 ## コマンド
 
@@ -108,6 +108,11 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 ルート直下：`docs/` にNIP仕様書・rx-nostrドキュメント、`.github/workflows/ci.yml` にCI設定。
 
 ## 重要な実装詳細
+
+### インポートと設定
+
+- `src/lib/` は `#lib/...` で参照する（`package.json` の `imports`）。`.ts` / `.svelte` の拡張子が必要
+- SvelteKit の設定は `vite.config.ts` の `sveltekit()` に書く（`svelte.config.js` は使わない）
 
 ### Svelte 5 Runesの使用
 
@@ -181,9 +186,13 @@ Cloudflare Pages + Workersにデプロイ。GitHubリポジトリとCloudflare P
 - Build command: `npm run build`
 - Build output directory: `.svelte-kit/cloudflare`
 
+**`@sveltejs/adapter-cloudflare` は 8 系に留めること。** 9 以降は Cloudflare Pages に対応しておらず、`npm audit fix --force` が勧める版を入れると本番デプロイが壊れる。上げる場合は Cloudflare Workers への移行が必要。
+
+依存関係を大きく更新したときは、`npm run build` の後に `npx wrangler pages dev .svelte-kit/cloudflare` で Pages と同じ環境での動作も確認する（ビルドとテストだけでは実行時エラーに気づけない）。
+
 CIはNode.js 22.xと24.xで実行。Voltaが `package.json` でNode.js 24.22.1を固定している。
 
 ---
 
 **最終更新**: 2026/12/31
-**Node.js**: 22+
+**Node.js**: 22.17+

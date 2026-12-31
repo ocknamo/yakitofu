@@ -1,6 +1,6 @@
-import { fetchUserProfileSSR } from '$lib/server/nostrFetch';
-import { npubToHex } from '$lib/utils/npubConverter';
-import type { UserProfile } from '$lib/utils/userProfileParser';
+import { fetchUserProfileSSR } from '#lib/server/nostrFetch.ts';
+import { npubToHex } from '#lib/utils/npubConverter.ts';
+import type { UserProfile } from '#lib/utils/userProfileParser.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

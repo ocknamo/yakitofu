@@ -19,7 +19,7 @@ Yakitofuは、Nostrプロトコルの[NIP-58](https://github.com/nostr-protocol/
 
 ### 前提条件
 
-- Node.js 22以上
+- Node.js 22.17以上
 - Nostrアカウント（NIP-07拡張機能、Nosskey、NIP-46署名アプリ、秘密鍵のいずれか。ログイン画面から新規作成も可能）
 
 ### セットアップと起動
@@ -62,8 +62,7 @@ yakitofu/
 └── yakitofu-app/               # メインアプリケーション
     ├── README.md               # アプリ固有のREADME
     ├── package.json            # 依存関係とスクリプト
-    ├── svelte.config.js        # SvelteKit + adapter-cloudflare設定
-    ├── vite.config.ts          # Viteビルド設定
+    ├── vite.config.ts          # Vite・SvelteKit・アダプター設定
     ├── wrangler.toml           # Cloudflare設定
     ├── biome.json              # Biomeリント・フォーマット設定
     └── src/
@@ -86,10 +85,10 @@ yakitofu/
 ## 技術スタック
 
 ### コア技術
-- **SvelteKit 2** + **@sveltejs/adapter-cloudflare** - SSR対応ファイルベースルーティング
+- **SvelteKit 3** + **@sveltejs/adapter-cloudflare** - SSR対応ファイルベースルーティング
 - **Svelte 5** - Runes構文（`$state()`, `$derived()`, `$effect()`）
 - **TypeScript** - 型安全な開発（strictモード）
-- **Vite 7** - 高速ビルドツール
+- **Vite 8** - 高速ビルドツール
 - **Tailwind CSS 4** - ユーティリティファーストCSS
 
 ### Nostr関連
@@ -194,4 +193,4 @@ MIT License - 詳細は [yakitofu-app/LICENSE](./yakitofu-app/LICENSE) を参照
 
 **最終更新**: 2026/04/10
 **バージョン**: v0.0.0
-**Node.js**: 22+
+**Node.js**: 22.17+

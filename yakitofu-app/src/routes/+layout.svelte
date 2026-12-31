@@ -2,14 +2,14 @@
 import '../app.css';
 import { createConsoleViewer } from 'console-daijin';
 import { onMount } from 'svelte';
+import LanguageSwitch from '#lib/components/LanguageSwitch.svelte';
+import LoginButton from '#lib/components/LoginButton.svelte';
+import SearchForm from '#lib/components/SearchForm.svelte';
+import { initializeRelays } from '#lib/services/nostr.ts';
+import { authStore } from '#lib/stores/auth.ts';
+import { t } from '#lib/stores/i18n.ts';
+import { relayStore } from '#lib/stores/relay.ts';
 import { goto } from '$app/navigation';
-import LanguageSwitch from '$lib/components/LanguageSwitch.svelte';
-import LoginButton from '$lib/components/LoginButton.svelte';
-import SearchForm from '$lib/components/SearchForm.svelte';
-import { initializeRelays } from '$lib/services/nostr';
-import { authStore } from '$lib/stores/auth';
-import { t } from '$lib/stores/i18n';
-import { relayStore } from '$lib/stores/relay';
 
 let { children } = $props();
 
