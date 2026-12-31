@@ -1,9 +1,9 @@
 <script lang="ts">
-import BadgeAwardForm from '$lib/components/BadgeAwardForm.svelte';
-import BadgeDefinitionForm from '$lib/components/BadgeDefinitionForm.svelte';
-import LoginButton from '$lib/components/LoginButton.svelte';
-import RelaySettings from '$lib/components/RelaySettings.svelte';
-import { t } from '$lib/stores/i18n';
+import BadgeAwardForm from '#lib/components/BadgeAwardForm.svelte';
+import BadgeDefinitionForm from '#lib/components/BadgeDefinitionForm.svelte';
+import LoginButton from '#lib/components/LoginButton.svelte';
+import RelaySettings from '#lib/components/RelaySettings.svelte';
+import { t } from '#lib/stores/i18n.ts';
 
 type Tab = 'create' | 'award' | 'settings';
 

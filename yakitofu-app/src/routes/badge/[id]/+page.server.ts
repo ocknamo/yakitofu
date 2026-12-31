@@ -1,6 +1,6 @@
-import { fetchBadgeDefinitionSSR } from '$lib/server/nostrFetch';
-import type { BadgeDefinition } from '$lib/utils/badgeEventParser';
-import { npubToHex } from '$lib/utils/npubConverter';
+import { fetchBadgeDefinitionSSR } from '#lib/server/nostrFetch.ts';
+import type { BadgeDefinition } from '#lib/utils/badgeEventParser.ts';
+import { npubToHex } from '#lib/utils/npubConverter.ts';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ params }) => {

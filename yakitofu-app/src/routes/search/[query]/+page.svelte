@@ -1,8 +1,8 @@
 <script lang="ts">
-import { page } from '$app/stores';
-import SearchResultPage from '$lib/components/SearchResultPage.svelte';
+import SearchResultPage from '#lib/components/SearchResultPage.svelte';
+import { page } from '$app/state';
 
-const dTag = $derived(decodeURIComponent($page.params.query ?? ''));
+const dTag = $derived(decodeURIComponent(page.params.query ?? ''));
 </script>
 
 <svelte:head>

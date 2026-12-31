@@ -3,9 +3,12 @@
   "private": false,
   "version": "1.0.0",
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.17"
   },
   "scripts": {
     "dev": "vite",
@@ -20,20 +23,20 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.14",
-    "@sveltejs/adapter-cloudflare": "^7.2.8",
-    "@sveltejs/kit": "^2.55.0",
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@sveltejs/adapter-cloudflare": "^8.0.4",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tailwindcss/forms": "^0.5.11",
     "@tailwindcss/vite": "^4.1.18",
     "@tsconfig/svelte": "^5.0.6",
     "@types/node": "^24.10.1",
     "@typescript-eslint/types": "^8.57.1",
     "fake-indexeddb": "^6.2.5",
-    "svelte": "^5.45.2",
+    "svelte": "^5.57.1",
     "svelte-check": "^4.3.4",
     "tailwindcss": "^4.1.18",
-    "typescript": "~5.9.3",
-    "vite": "^7.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
     "vitest": "^4.0.18"
   },
   "dependencies": {
@@ -46,7 +49,7 @@
     "node": "24.22.1"
   },
   "overrides": {
-    "cookie": "^0.7.0"
+    "ws": "^8.23.4"
   },
   "allowScripts": {
     "esbuild": false,
