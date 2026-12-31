@@ -132,7 +132,7 @@ SvelteKitのファイルベースルーティング。旧ハッシュURL（`#/ba
 
 ログイン・セッション・署名はすべて `keytten` に任せる。`window.nostr` を直接呼ばないこと。
 
-1. `services/keytten.ts` がブラウザでのみ `keytten` を動的importし、1ページに1つだけ生成する
+1. `services/keytten.ts` がブラウザでのみ `keytten` を動的importし、1ページに1つだけ生成する。`import.meta.env.SSR` の分岐は、サーバー用バンドルから `keytten` を除くために必要（混入すると Pages のデプロイが失敗する）
 2. `+layout.svelte` が `authStore.init()` で前回のログインを復元する
 3. `authStore.login()` がログイン画面、`authStore.openAccount()` がアカウント画面（切り替え・追加・ログアウト）を開く
 4. `auth.ts` ストアは keytten のセッションを写すだけで、独自の認証状態は持たない
@@ -188,7 +188,9 @@ Cloudflare Pages + Workersにデプロイ。GitHubリポジトリとCloudflare P
 
 **`@sveltejs/adapter-cloudflare` は 8 系に留めること。** 9 以降は Cloudflare Pages に対応しておらず、`npm audit fix --force` が勧める版を入れると本番デプロイが壊れる。上げる場合は Cloudflare Workers への移行が必要。
 
-依存関係を大きく更新したときは、`npm run build` の後に `npx wrangler pages dev .svelte-kit/cloudflare` で Pages と同じ環境での動作も確認する（ビルドとテストだけでは実行時エラーに気づけない）。
+依存関係を追加・大きく更新したときは、`npm run build` の後に次の2つも確認する（ビルドとテストだけでは気づけない失敗がある）：
+- `npx wrangler@3 pages functions build --build-output-directory .svelte-kit/cloudflare --outdir /tmp/pages-fn` — Pages がデプロイ時に行う `_worker.js` のバンドル。Pages は wrangler 3 系を使い、この `wrangler.toml` の `nodejs_compat` を読まない
+- `npx wrangler pages dev .svelte-kit/cloudflare` — 実行時の動作
 
 CIはNode.js 22.xと24.xで実行。Voltaが `package.json` でNode.js 24.22.1を固定している。
 

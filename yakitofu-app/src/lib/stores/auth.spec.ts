@@ -58,6 +58,8 @@ async function load() {
 
 beforeEach(() => {
   vi.resetModules();
+  // Vitest runs as SSR, where keytten is not available.
+  vi.stubEnv('SSR', false);
   created = [];
   createKeytten.mockReset().mockImplementation(() => {
     const fake = createFakeKeytten();

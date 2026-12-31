@@ -31,7 +31,10 @@ function getProfile(pubkey: string): Promise<KeyttenProfile | null> {
 }
 
 async function create(): Promise<Keytten> {
-  // Loaded on demand: it is browser-only, and keeps the Workers bundle small.
+  // A constant in the build, so this drops the import below from the server bundle.
+  // There, keytten's QR code package needs Node built-ins and fails the Pages deploy.
+  if (import.meta.env.SSR) throw new Error('keytten is browser only');
+
   const { createKeytten } = await import('keytten');
   const locale = get(languageStore);
   const keytten = createKeytten({
