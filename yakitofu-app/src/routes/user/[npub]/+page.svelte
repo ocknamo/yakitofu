@@ -1,5 +1,5 @@
 <script lang="ts">
-import UserPage from '$lib/components/UserPage.svelte';
+import UserPage from '#lib/components/UserPage.svelte';
 import type { PageData } from './$types';
 
 let { data }: { data: PageData } = $props();

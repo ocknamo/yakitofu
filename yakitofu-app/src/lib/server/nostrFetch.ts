@@ -3,10 +3,10 @@
  * Uses native WebSocket API - no browser-specific APIs (no IndexedDB, no window.nostr).
  */
 
-import type { BadgeDefinition } from '$lib/utils/badgeEventParser';
-import { parseBadgeEvent } from '$lib/utils/badgeEventParser';
-import type { UserProfile } from '$lib/utils/userProfileParser';
-import { parseUserProfile } from '$lib/utils/userProfileParser';
+import type { BadgeDefinition } from '#lib/utils/badgeEventParser.ts';
+import { parseBadgeEvent } from '#lib/utils/badgeEventParser.ts';
+import type { UserProfile } from '#lib/utils/userProfileParser.ts';
+import { parseUserProfile } from '#lib/utils/userProfileParser.ts';
 import type { NostrEvent } from '../../types/nostr';
 
 function isValidNostrEvent(obj: unknown): obj is NostrEvent {
